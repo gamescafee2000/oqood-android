@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>برنامج العقود المرورية</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/sheets.css">
+  <script src="vendor/firebase-app-compat.js"></script>
+  <script src="vendor/firebase-auth-compat.js"></script>
+  <script src="vendor/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <!-- بوابة المصادقة: تسجيل الدخول فقط عبر Firebase — البيانات كلها محلية -->
+  <div id="auth-gate" class="no-print">
+    <div id="auth-loading" class="auth-loading">
+      <div class="spinner"></div>
+      <div>جارٍ التحميل…</div>
+    </div>
+
+    <!-- شاشة إعداد Firebase (أول تشغيل) -->
+    <section id="screen-setup" class="auth-screen" hidden></section>
+
+    <!-- شاشة تسجيل الدخول -->
+    <section id="screen-login" class="auth-screen" hidden></section>
+  </div>
+
+  <!-- التطبيق (يظهر بعد تسجيل الدخول) — كل البيانات والصور محفوظة محلياً -->
+  <div id="app-shell" hidden>
+    <header id="topbar" class="no-print">
+      <button id="mob-menu-btn" title="القائمة">&#9776;</button>
+      <div class="brand"><span class="brand-icon">&#128196;</span> برنامج العقود المرورية</div>
+      <nav>
+        <button data-nav="home" class="nav-btn active">&#127968; الرئيسية</button>
+        <button data-nav="archive" class="nav-btn">&#128451; سجل العقود</button>
+        <button data-nav="stats" class="nav-btn">&#128202; الإحصائيات</button>
+        <button data-nav="settings" class="nav-btn">&#9881; الإعدادات</button>
+      </nav>
+      <div id="mob-actions"></div>
+      <div class="account-box">
+        <span id="trial-timer" class="trial-timer" hidden></span>
+        <span class="sync-badge on" title="كل البيانات والصور محفوظة داخل هذا الجهاز">&#128274; حفظ محلي</span>
+        <span id="account-email" class="account-email"></span>
+        <button id="btn-logout" class="btn small logout-btn">&#128682; تسجيل خروج</button>
+      </div>
+    </header>
+
+    <!-- القائمة الجانبية (الجوال): كل الأقسام والإعدادات والحساب -->
+    <div id="mob-drawer" class="no-print" hidden>
+      <div class="drawer-backdrop"></div>
+      <aside class="drawer-panel">
+        <div class="drawer-head">
+          <div class="drawer-logo">&#128196;</div>
+          <div class="drawer-title">برنامج العقود المرورية</div>
+          <div class="drawer-email" id="drawer-email"></div>
+          <div id="drawer-timer" class="drawer-timer" hidden></div>
+          <span class="sync-badge on">&#128274; حفظ محلي داخل الهاتف</span>
+          <div class="app-ver" id="app-ver"></div>
+        </div>
+        <button class="drawer-item" data-nav="home"><span class="di-ico d-blue">&#127968;</span> الرئيسية</button>
+        <button class="drawer-item" data-nav="archive"><span class="di-ico d-teal">&#128451;</span> سجل العقود</button>
+        <button class="drawer-item" data-nav="stats"><span class="di-ico d-orange">&#128202;</span> الإحصائيات</button>
+        <button class="drawer-item" data-nav="settings"><span class="di-ico d-purple">&#9881;&#65039;</span> الإعدادات</button>
+        <div class="drawer-sep"></div>
+        <button class="drawer-item danger" id="drawer-logout"><span class="di-ico d-red">&#128682;</span> تسجيل خروج</button>
+      </aside>
+    </div>
+
+    <main id="screens">
+      <section id="screen-home" class="screen no-print"></section>
+      <section id="screen-form" class="screen no-print" hidden></section>
+      <section id="screen-preview" class="screen" hidden></section>
+      <section id="screen-archive" class="screen no-print" hidden></section>
+      <section id="screen-stats" class="screen no-print" hidden></section>
+      <section id="screen-settings" class="screen no-print" hidden></section>
+    </main>
+  </div>
+
+  <div id="welcome-overlay" class="no-print" hidden></div>
+  <div id="toast" class="no-print"></div>
+
+  <script src="js/version.js"></script>
+  <script src="js/xlsx.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/firebase-store.js"></script>
+  <script src="js/local-store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
