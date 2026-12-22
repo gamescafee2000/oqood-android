@@ -1,0 +1,973 @@
+/* =========================================================
+   تصاميم أوراق العقود A4 — مطابقة للنماذج الأصلية
+   ========================================================= */
+
+.sheet {
+  width: 210mm;
+  height: 296mm;
+  background: #fff;
+  color: #000;
+  direction: rtl;
+  font-family: 'Simplified Arabic', 'Traditional Arabic', 'Arabic Typesetting', 'Segoe UI', Tahoma, serif;
+  font-weight: 700;
+  position: relative;
+  overflow: hidden;
+  padding: 6mm 8mm;
+  display: flex;
+  flex-direction: column;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet .red { color: #d00000; }
+.sheet .blue { color: #1230a0; }
+
+/* القيم المدخلة */
+.sheet .val { color: #10125e; font-weight: 800; }
+.sheet .val.ltr { direction: ltr; unicode-bidi: embed; letter-spacing: .5px; }
+.sheet .val.big { font-size: 1.15em; }
+/* رقم السيارة المركب: كل جزء (الرقم، الفئة، رمز المحافظة، الاسم، الصنف) معزول
+   باتجاهه الخاص وبفراغ ثابت — فلا تندمج الأرقام ولا تنتقل للجهة الثانية عند الطباعة */
+.sheet .plate-val { direction: rtl; unicode-bidi: isolate; }
+.sheet .plate-val bdi {
+  display: inline-block;
+  unicode-bidi: isolate;
+  margin-inline: 1.2mm;
+}
+.sheet .plate-val bdi:first-child { margin-inline-start: 0; }
+.sheet .plate-val bdi:last-child { margin-inline-end: 0; }
+.sheet .blank { display: inline-block; min-width: 20mm; }
+
+/* أماكن الصور (تُضاف لاحقاً من الإعدادات)
+   العرض والارتفاع المكتوبان في الإعدادات = أبعاد الصورة الفعلية بالضبط،
+   والعمود ثابت العرض فلا يتحرك النص الأوسط عند تغيير حجم الصورة */
+.sheet .ph { margin-left: auto; margin-right: auto; }
+.sheet img.ph { display: block; object-fit: fill; max-width: 100%; }
+.sheet span.ph { display: flex; align-items: center; justify-content: center; max-width: 100%; }
+.sheet .ph-empty {
+  border: 1px dashed #9aa5bd;
+  border-radius: 2mm;
+  background: #f7f9fd;
+}
+.sheet .ph-empty i {
+  font-style: normal;
+  font-size: 8pt;
+  color: #8a97b8;
+  font-family: Tahoma, sans-serif;
+  font-weight: 400;
+  text-align: center;
+  padding: 1mm;
+}
+
+/* صندوق الطرفين المشترك */
+.parties {
+  border: 1.2px solid #333;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.parties .party { padding: 3mm 5mm; }
+.parties .party:first-child { border-left: 1.2px solid #333; }
+.party-title { text-align: center; font-size: 14pt; font-weight: 800; margin-bottom: 1.5mm; }
+.pf { font-size: 12.5pt; margin: 0; line-height: 1.55; }
+
+/* صندوق التفاصيل المشترك */
+.details { border: 1.2px solid #333; background: #fff; padding: 2mm 5mm; margin-top: 1.5mm; }
+.dt-title { color: #d00000; font-size: 16pt; font-weight: 800; margin-bottom: 1.5mm; }
+.dl { font-size: 13pt; margin: 0; line-height: 1.5; }
+.dl-center { text-align: center; }
+.red-line { color: #d00000; font-weight: 800; }
+
+/* صورة الطرف الشخصية فوق توقيعه */
+/* صورة شخصية مربعة 1:1 — مطابقة تماماً لما يُلتقط ويُقص في المحرر */
+.party-photo {
+  width: 20mm;
+  height: 20mm;
+  display: block;
+  margin: 0;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border: 1.5px solid #55617e;
+  border-radius: 1.5mm;
+  background: #fff;
+}
+span.party-photo.pp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #9aa5bd;
+  background: #f7f9fd;
+}
+.pp-empty i {
+  font-style: normal;
+  font-size: 7.5pt;
+  color: #8a97b8;
+  font-family: Tahoma, sans-serif;
+  font-weight: 400;
+  text-align: center;
+  padding: 1mm;
+}
+
+/* ============ كتلة التواقيع المثبتة أسفل الورقة ============
+   تضم سطرين: سطر الشهود (إن فُعِّل) فوق سطر الطرفين — يتحركان ككتلة واحدة،
+   فرفع/إنزال «مسافة التواقيع» من الإعدادات يحرّكهما سوياً. لا تُقص مهما طال المحتوى */
+.sigs-block {
+  margin-top: auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 3mm 14mm 1mm;
+}
+.sig-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  text-align: center;
+}
+/* سطر الشهود يجلس فوق سطر الطرفين بمسافة بسيطة */
+.sig-row.wit-row { margin-bottom: 5mm; }
+/* الصورة الشخصية بطرف الورقة (يمين للطرف الأول ويسار للثاني) والاسم والصفة بجانبها */
+.sig { min-width: 45mm; display: flex; align-items: center; gap: 3mm; }
+.sig-row .sig:last-child { flex-direction: row-reverse; }
+.sig-txt { flex: 1 1 auto; text-align: center; }
+.sig-name { font-size: 14pt; min-height: 8mm; }
+.sig-label { font-size: 14pt; font-weight: 800; border-top: 1px solid transparent; }
+
+/* ============ العلامة المائية (خيار عام لكل العقود) ============
+   صورة شفافة أمام نص العقد كله — لا تعترض الطباعة (img يُطبع دائماً)
+   ولا تمنع التفاعل في المعاينة (pointer-events:none) */
+.wm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.wm-img { max-width: 72%; max-height: 60%; object-fit: contain; }
+
+/* ============ الشهود — سطر مستقل فوق سطر الطرفين ============
+   الشاهدان يتوزّعان بالتساوي على عرض السطر، ويأخذان نفس أنماط أسطر التواقيع */
+.wit-row .wit-sig {
+  min-width: 0;
+  flex: 1 1 0;
+  justify-content: center;
+}
+.wit-sig .sig-name .blank { min-width: 28mm; }
+.wit-sig .sig-name { min-height: 8mm; }
+
+/* =========================================================
+   1) عقد بيع سيارة  (t-car-sale)
+   ========================================================= */
+.t-car-sale .cs-head { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 3mm; }
+.t-car-sale .cs-h-left {
+  width: 62mm;
+  flex: 0 0 62mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+.t-car-sale .cs-car { width: 52mm; height: 34mm; }
+.t-car-sale .cs-h-mid { flex: 1; text-align: center; }
+/* ألوان عقد بيع السيارة مطابقة للنموذج الأصلي: النصوص والقيم سوداء،
+   العناوين الحمراء حمراء، واسم المكتب أزرق */
+.t-car-sale .val { color: #000; }
+.sheet .val.inh { color: inherit; }
+.t-car-sale .cs-office {
+  font-family: 'Simplified Arabic', 'Traditional Arabic', Tahoma, serif;
+  font-size: 30pt;
+  line-height: 1.15;
+  color: #1e4fd8;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.t-car-sale .cs-sub1 { font-size: 15pt; font-weight: 800; }
+.t-car-sale .cs-sub2 { font-size: 12pt; font-weight: 800; letter-spacing: 1px; }
+.t-car-sale .cs-adr { font-size: 11.5pt; font-weight: 700; }
+/* رقم الهاتف: آخر سطر في وسط الترويسة تحت العنوان مباشرة */
+.t-car-sale .cs-phones { font-size: 12pt; font-weight: 800; direction: ltr; margin-top: 0.5mm; text-align: center; }
+.t-car-sale .cs-h-right {
+  width: 52mm;
+  flex: 0 0 52mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.t-car-sale .cs-logo { width: 50mm; height: 40mm; margin: 0 auto; }
+/* الفاصل الأخضر المزدوج تحت الترويسة — كما في النموذج الأصلي */
+.t-car-sale .cs-rule {
+  border-top: 2.5px solid #1e9e3e;
+  border-bottom: 2.5px solid #1e9e3e;
+  height: 1mm;
+  margin: 1.5mm 0;
+}
+.t-car-sale .cs-date-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12pt;
+  font-weight: 800;
+  margin: 1mm 0;
+}
+.t-car-sale .cs-legal { display: flex; justify-content: space-between; font-size: 13pt; margin: 1.5mm 0 2.5mm; }
+/* بيانات الطرفين بمحاذاة النقطتين عموديّاً (جدولي) مثل النموذج الأصلي:
+   عمود الوسم يمين + عمود النقطتين ثابت + قيمة يسار — فتصطف النقطتان في خطٍ واحد */
+.t-car-sale .cs-parties .party { padding: 2mm 5mm; }
+.t-car-sale .cs-parties .pf {
+  display: grid;
+  grid-template-columns: 25mm 3mm 1fr;
+  align-items: baseline;
+  font-size: 12.5pt;
+  margin: 0;
+}
+.t-car-sale .cs-parties .party-title { margin-bottom: 1mm; }
+.t-car-sale .cs-parties .pl { white-space: nowrap; }
+.t-car-sale .cs-parties .pc { text-align: center; }
+.t-car-sale .cs-parties .val { padding-inline-start: 1mm; }
+/* جسم العقد مرن: يتقلص عند الحاجة فلا تُقص التواقيع والصور الشخصية أبداً */
+.t-car-sale .cs-body { margin-top: 1.5mm; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+/* المسافة بين الأسطر (السنوية، اللون، ببدل قدره، وقد قبض، والباقي) = صفر */
+.t-car-sale .cs-line { font-size: 12.5pt; margin: 0; line-height: 1.5; }
+.t-car-sale .cs-center { text-align: center; }
+/* سطر رقم السيارة: الأجزاء (الرقم والفئة، المحافظة، الصنف) موزعة على عرض السطر */
+.t-car-sale .cs-plate-line { display: flex; align-items: baseline; gap: 2mm; }
+.t-car-sale .cs-plate-line .cs-pl-l { white-space: nowrap; }
+.t-car-sale .cs-plate-line .plate-val { flex: 1; display: flex; justify-content: space-around; align-items: baseline; }
+.t-car-sale .plate-val bdi { margin: 0; }
+/* صف السنوية: الوسم يميناً (يلتف سطرين) + الرقم + من نوع + موديل — كما في النموذج */
+.t-car-sale .cs-annual { display: grid; grid-template-columns: 21mm 32mm 1.5fr 1fr; align-items: center; column-gap: 2mm; }
+.t-car-sale .cs-annual .cs-an-l { line-height: 1.3; }
+.t-car-sale .cs-annual > .val { text-align: center; }
+/* صف اللون والشاصي والمحرك: ثلاثة أزواج بمواضع ثابتة */
+.t-car-sale .cs-veh { display: grid; grid-template-columns: 1.15fr 1.25fr 1fr; column-gap: 2mm; }
+/* صفوف المبالغ: الوسم يميناً + عمود الأرقام محاذى + الكتابة يساراً */
+.t-car-sale .cs-money { display: grid; grid-template-columns: 52mm 30mm 1fr; align-items: baseline; column-gap: 2.5mm; }
+.t-car-sale .cs-money .cs-mo-n { text-align: center; direction: ltr; }
+.t-car-sale .cs-agree { color: #d00000; font-size: 12pt; font-weight: 800; margin: 2mm 0 1mm; }
+.t-car-sale .cs-cl { font-size: 10pt; font-weight: 700; margin: 1mm 0; line-height: 1.45; text-align: justify; }
+.t-car-sale .cs-org { color: #d00000; font-size: 12.5pt; font-weight: 800; display: flex; justify-content: space-between; padding: 0 2mm; margin: 2.2mm 0 1mm; }
+.t-car-sale .cs-notes { font-size: 11pt; margin: 1.5mm 0; line-height: 1.5; }
+.t-car-sale .cs-sigs { padding: 2mm 14mm 1mm; }
+
+/* =========================================================
+   2) عقد بيع دراجة  (t-bike-sale) — أرضية زرقاء فاتحة
+   ========================================================= */
+.t-bike-sale { background: #d9e2f3; padding: 5mm 7mm; }
+.t-bike-sale .bs-head { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 2mm; margin-bottom: 2mm; }
+.bs-h-left { width: 42mm; flex: 0 0 42mm; display: flex; flex-direction: column; gap: 1.5mm; align-items: center; overflow: hidden; }
+.bs-light { width: 20mm; height: 27mm; }
+.bs-tuk { width: 36mm; height: 24mm; }
+.bs-h-right { width: 42mm; flex: 0 0 42mm; display: flex; flex-direction: column; gap: 1.5mm; align-items: center; overflow: hidden; }
+.bs-logo { width: 26mm; height: 26mm; }
+.bs-moto { width: 37mm; height: 25mm; }
+.t-bike-sale .bs-h-mid { flex: 1; text-align: center; padding-top: 2mm; }
+.t-bike-sale .bs-office {
+  font-size: 34pt;
+  line-height: 1.15;
+  color: #e00000;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.t-bike-sale .bs-sub1 { font-size: 14pt; font-weight: 800; color: #1230a0; }
+.t-bike-sale .bs-sub2 { font-size: 13pt; font-weight: 800; color: #1230a0; }
+.t-bike-sale .bs-phones { font-size: 14pt; font-weight: 800; direction: ltr; text-decoration: underline; }
+.t-bike-sale .bs-sub3 { font-size: 12pt; font-weight: 800; }
+.t-bike-sale .bs-owner-line {
+  display: grid;
+  grid-template-columns: 1fr 1fr max-content;
+  align-items: baseline;
+  gap: 2mm;
+  font-size: 14pt;
+  font-weight: 800;
+  margin: 1mm 1mm 1.5mm;
+}
+.sheet .bs-no { white-space: nowrap; }
+/* «عنوان» يُحاذى فوق بداية عمود المشتري تماماً (منتصف المربع) */
+.sheet .bs-owner-adr { justify-self: start; }
+
+/* عقود الدراجات: البيانات المدخلة (أسماء الطرفين وغيرها) بالأزرق */
+.t-bike-sale .val, .t-bike-drive .val { color: #1b2fd4; }
+.t-bike-sale .bs-parties { border-radius: 1mm; }
+.t-bike-sale .bs-details { flex: 0 0 auto; min-height: 0; overflow: hidden; border-radius: 1mm; }
+.t-bike-sale .bs-sigs { padding: 3mm 16mm 1mm; }
+
+/* =========================================================
+   3) عقد إيجار دراجة — الغرض القيادة فقط  (t-bike-drive)
+   ========================================================= */
+.t-bike-drive { padding: 5mm 7mm; background: #d9e2f3; }
+.t-bike-drive .bd-head { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 2mm; margin-bottom: 2mm; }
+.t-bike-drive .bd-h-mid { flex: 1; text-align: center; padding-top: 1mm; }
+.t-bike-drive .bd-office {
+  font-size: 26pt;
+  line-height: 1.2;
+  color: #e00000;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+.t-bike-drive .bd-phones { font-size: 13pt; font-weight: 800; direction: ltr; }
+.t-bike-drive .bd-sub1 {
+  display: inline-block;
+  background: #1f3fae;
+  color: #fff;
+  font-size: 13pt;
+  font-weight: 800;
+  padding: .5mm 4mm;
+  margin: .5mm 0;
+}
+.t-bike-drive .bd-sub2 { font-size: 12.5pt; font-weight: 800; color: #1230a0; }
+.t-bike-drive .bd-license {
+  display: inline-block;
+  background: #1f3fae;
+  color: #fff;
+  font-size: 12pt;
+  font-weight: 800;
+  padding: .5mm 5mm;
+  margin: .5mm 0;
+}
+.t-bike-drive .bd-adr { font-size: 12pt; font-weight: 800; }
+.t-bike-drive .bd-owner-line {
+  display: grid;
+  grid-template-columns: 1fr 1fr max-content;
+  align-items: baseline;
+  gap: 2mm;
+  font-size: 13.5pt;
+  font-weight: 800;
+  margin: 1mm 1mm 1.5mm;
+}
+.t-bike-drive .bd-title {
+  text-align: center;
+  color: #e00000;
+  font-size: 19pt;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 1.5mm 0 1mm;
+}
+.t-bike-drive .bd-details { flex: 0 0 auto; min-height: 0; overflow: hidden; }
+.t-bike-drive .bd-sigs { padding: 3mm 16mm 1mm; }
+
+/* =========================================================
+   4) عقد إيجار سيارة — الغرض القيادة فقط  (t-car-drive)
+   ========================================================= */
+.t-car-drive .cd-head,
+.t-estate-sale .cd-head,
+.t-house-rent .cd-head { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 3mm; }
+.cd-h-left {
+  width: 62mm;
+  flex: 0 0 62mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+.cd-car { width: 55mm; height: 36mm; }
+.cd-h-mid { flex: 1; text-align: center; }
+.cd-office {
+  font-family: 'Simplified Arabic', 'Traditional Arabic', Tahoma, serif;
+  font-size: 30pt;
+  line-height: 1.15;
+  color: #d00000;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.cd-sub1 { font-size: 16pt; font-weight: 800; }
+.cd-sub2 { font-size: 12pt; font-weight: 800; letter-spacing: 5px; }
+.cd-adr { font-size: 12pt; font-weight: 700; }
+.cd-phones { font-size: 13pt; font-weight: 800; direction: ltr; }
+.cd-h-right {
+  width: 52mm;
+  flex: 0 0 52mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.cd-logo { width: 50mm; height: 40mm; margin: 0 auto; }
+.cd-rule { border-top: 2.5px double #000; margin: 2mm 0 1mm; }
+.cd-date-line { text-align: right; color: #d00000; font-size: 13pt; font-weight: 800; margin: 1mm 0; }
+.cd-date-line.with-no { display: flex; justify-content: space-between; }
+.t-car-drive .cd-legal {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5pt;
+  margin: 2mm 0 3mm;
+}
+.cd-parties .pf { font-size: 12.5pt; margin: 0; line-height: 1.6; }
+.drive-title {
+  text-align: center;
+  color: #e00000;
+  font-size: 21pt;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 4mm 0 2mm;
+}
+/* جسم مرن في كل العقود: التواقيع والصور الشخصية لا تُقص أبداً من أسفل الورقة */
+.drive-body { padding: 0 1mm; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.drive-body .dl { font-size: 13pt; margin: 0; line-height: 1.5; }
+.rent-line { font-size: 14pt !important; }
+.t-car-drive .cd-sigs { padding: 3mm 14mm 1mm; }
+
+/* =========================================================
+   5) عقد بيع عقار  (t-estate-sale) — بنفس روح التصميم
+   ========================================================= */
+.t-estate-sale .drive-body .dl { margin: 0; }
+.t-estate-sale .cd-sigs { padding: 3mm 14mm 1mm; }
+
+/* =========================================================
+   6) عقد إيجار بيت  (t-house-rent) — مطابق للنموذج الأصلي
+   الترويسة كعقد إيجار السيارة (صورة يسار + المكتب بالوسط + صورة يمين)،
+   والجسم بلا أي نقاط: القيم المُدخلة تُطبع مكان الفراغات مباشرة
+   ========================================================= */
+.t-house-rent .hr-title {
+  text-align: center;
+  color: #1230a0;
+  font-size: 24pt;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 3mm 0 3mm;
+}
+.t-house-rent .hr-body {
+  padding: 0 2mm;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+/* سطرا الفريقين: العنوان بعرض ثابت ثم النقطتان ثم الاسم — فتتحاذى القيمتان تماماً */
+.t-house-rent .hr-party {
+  display: flex;
+  align-items: baseline;
+  font-size: 14pt;
+  font-weight: 800;
+  line-height: 1.9;
+}
+.t-house-rent .hr-party .hr-l { flex: 0 0 45mm; }
+.t-house-rent .hr-party .hr-c { flex: 0 0 4mm; }
+.t-house-rent .hr-party .val { flex: 1 1 auto; }
+.t-house-rent .hr-body .dl { font-size: 13pt; line-height: 1.85; margin: 0; }
+.t-house-rent .hr-intro { margin-top: 2mm; }
+.t-house-rent .hr-sub { padding-right: 8mm; }        /* الأسطر الفرعية مُزاحة قليلاً */
+.t-house-rent .hr-sub .hr-mahalla { margin-right: 18mm; }
+.t-house-rent .hr-para { text-align: justify; margin-top: 1.5mm; }
+.t-house-rent .hr-org {
+  color: #1230a0;
+  font-size: 13pt;
+  font-weight: 800;
+  margin-top: 3mm;
+}
+.t-house-rent .hr-notes {
+  font-size: 12pt;
+  font-weight: 400;
+  margin-top: 2mm;
+  line-height: 1.7;
+}
+.t-house-rent .hr-notes .blank { min-width: 120mm; }
+/* التواقيع: المستأجر | الشاهد | الشاهد | المؤجر — أربعة أعمدة متساوية على عرض الورقة */
+.t-house-rent .hr-sigs { padding: 4mm 6mm 1mm; }
+.t-house-rent .hr-sigs .sig {
+  min-width: 0;
+  flex: 1 1 0;
+  justify-content: center;
+}
+.t-house-rent .sig-name { font-size: 13pt; min-height: 8mm; }
+.t-house-rent .sig-label { font-size: 13pt; font-weight: 800; color: #1230a0; }
+
+/* =========================================================
+   7) عقد بيع مواد — إقرار استلام  (t-goods-sale)
+   تصميم أنيق: إطار مزدوج كحلي/ذهبي، شعار يمين، بيانات الشركة وسط،
+   صندوق رقم العقد والتاريخ يسار، جدول بيانات المشتري، جدول المواد
+   مع مجموع كل سطر والمجموع الكلي، ثم التعهد والتواقيع والبصمة
+   ========================================================= */
+.t-goods-sale { padding: 8mm 9.5mm; }
+
+/* الإطار المزدوج المزخرف حول الورقة كاملة */
+.t-goods-sale .gs-deco {
+  position: absolute;
+  inset: 3.5mm;
+  border: 0.6mm solid #143a7b;
+  border-radius: 2.5mm;
+  pointer-events: none;
+}
+.t-goods-sale .gs-deco::before {
+  content: '';
+  position: absolute;
+  inset: 1mm;
+  border: 0.25mm solid #b8860b;
+  border-radius: 1.8mm;
+}
+
+/* ===== الترويسة: صندوق المعلومات يسار + الشركة وسط + الشعار يمين ===== */
+.t-goods-sale .gs-head {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 3mm;
+  position: relative;
+  z-index: 1;
+}
+.t-goods-sale .gs-h-side {
+  width: 45mm;
+  flex: 0 0 45mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.t-goods-sale .gs-logo { width: 45mm; height: 45mm; }
+
+/* صندوق رقم العقد والتاريخ والساعة واليوم */
+.t-goods-sale .gs-meta {
+  width: 42mm;
+  border: 0.4mm solid #143a7b;
+  border-radius: 2mm;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 1mm 1mm 0 rgba(20, 58, 123, .08);
+}
+.t-goods-sale .gs-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5mm;
+  padding: 0.9mm 2.2mm;
+  font-size: 10.5pt;
+  font-weight: 800;
+}
+.t-goods-sale .gs-meta-row + .gs-meta-row { border-top: 0.2mm solid #d5deef; }
+.t-goods-sale .gs-meta-row > span { color: #143a7b; white-space: nowrap; }
+.t-goods-sale .gs-meta-row:first-child {
+  background: #143a7b;
+}
+.t-goods-sale .gs-meta-row:first-child > span,
+.t-goods-sale .gs-meta-row:first-child .val { color: #fff; }
+
+/* وسط الترويسة: اسم الشركة + النشاط + العنوان + الهاتف */
+.t-goods-sale .gs-h-mid { flex: 1; text-align: center; }
+.t-goods-sale .gs-office {
+  font-family: 'Simplified Arabic', 'Traditional Arabic', Tahoma, serif;
+  font-size: 30pt;
+  line-height: 1.12;
+  color: #143a7b;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+.t-goods-sale .gs-sub1-wrap { margin-top: 0.8mm; }
+.t-goods-sale .gs-sub1 {
+  display: inline-block;
+  background: linear-gradient(180deg, #1c4693, #123572);
+  color: #fff;
+  font-size: 12.5pt;
+  font-weight: 800;
+  padding: 0.5mm 6mm 0.9mm;
+  border-radius: 99mm;
+  border: 0.3mm solid #b8860b;
+}
+.t-goods-sale .gs-sub2 { font-size: 11pt; font-weight: 800; color: #8a5a00; margin-top: 0.6mm; }
+.t-goods-sale .gs-adr { font-size: 11.5pt; font-weight: 700; margin-top: 0.3mm; }
+.t-goods-sale .gs-phones { font-size: 12.5pt; font-weight: 800; unicode-bidi: plaintext; }
+
+/* فاصل مزدوج ذهبي/كحلي بزخرفة وسطية */
+.t-goods-sale .gs-rule {
+  display: flex;
+  align-items: center;
+  gap: 2.5mm;
+  margin: 1.2mm 0 0.7mm;
+  color: #b8860b;
+  font-size: 10pt;
+  position: relative;
+  z-index: 1;
+}
+.t-goods-sale .gs-rule::before,
+.t-goods-sale .gs-rule::after {
+  content: '';
+  flex: 1;
+  border-top: 1mm double #143a7b;
+}
+
+/* عنوان العقد: شريط كحلي بحدود ذهبية */
+.t-goods-sale .gs-title { text-align: center; margin: 0.3mm 0 1mm; position: relative; z-index: 1; }
+.t-goods-sale .gs-title span {
+  display: inline-block;
+  background: linear-gradient(180deg, #1c4693, #10306a);
+  color: #fff;
+  font-size: 13.5pt;
+  font-weight: 900;
+  letter-spacing: .5px;
+  word-spacing: 2mm;
+  padding: 0.5mm 11mm 0.8mm;
+  border-radius: 99mm;
+  border: 0.3mm solid #b8860b;
+  box-shadow: 0 0.5mm 0 rgba(20, 58, 123, .18);
+}
+
+/* جسم العقد المرن — يتقلص فلا تُقص التواقيع أبداً */
+.t-goods-sale .gs-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== جدول بيانات المشتري: وسم مظلل + قيمة ===== */
+.t-goods-sale .gs-info {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.t-goods-sale .gs-info col.c-lbl { width: 34mm; }
+.t-goods-sale .gs-info td {
+  border: 0.25mm solid #8d9ab8;
+  padding: 0.4mm 2mm;
+  font-size: 12pt;
+  font-weight: 800;
+  line-height: 1.22;
+  vertical-align: middle;
+}
+.t-goods-sale .gs-info td.lbl {
+  background: #eef2fa;
+  color: #143a7b;
+  font-weight: 800;
+  text-align: center;
+  /* خطوط الجوال أعرض من خط الحاسبة: التسميات الطويلة تلتف بسطرين
+     داخل خانتها بدل أن تفيض وتتشوه (محل وتاريخ الإصدار، البطاقة التموينية) */
+  white-space: normal;
+  line-height: 1.15;
+  padding: 0.4mm 1mm;
+}
+/* قيم بيانات المشتري (الاسم، اسم الأم، …) في منتصف خاناتها */
+.t-goods-sale .gs-info td.v { text-align: center; }
+.t-goods-sale .gs-info td.v .blank { min-width: 12mm; }
+
+/* ===== الإقرار ===== */
+.t-goods-sale .gs-decl { text-align: center; margin: 0.8mm 0 0.5mm; }
+.t-goods-sale .gs-decl-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 3mm;
+  color: #b30000;
+  font-size: 17pt;
+  font-weight: 900;
+}
+.t-goods-sale .gs-decl-t::before,
+.t-goods-sale .gs-decl-t::after { content: '\2726'; color: #b8860b; font-size: 9pt; }
+.t-goods-sale .gs-decl-l { font-size: 13pt; font-weight: 800; margin-top: 0.3mm; }
+
+/* ===== جدول المواد ===== */
+.t-goods-sale .gs-items {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 0.8mm;
+}
+.t-goods-sale .gs-items col.c-idx { width: 9mm; }
+.t-goods-sale .gs-items col.c-qty { width: 18mm; }
+.t-goods-sale .gs-items col.c-sum { width: 40mm; }
+.t-goods-sale .gs-items th {
+  background: #143a7b;
+  color: #fff;
+  border: 0.25mm solid #143a7b;
+  font-size: 12pt;
+  font-weight: 800;
+  padding: 0.9mm 1mm;
+  line-height: 1.25;
+  text-align: center;
+}
+.t-goods-sale .gs-items td {
+  border: 0.25mm solid #8d9ab8;
+  font-size: 12.5pt;
+  font-weight: 800;
+  padding: 0.55mm 2mm;
+  line-height: 1.22;
+  text-align: center;
+  vertical-align: middle;
+}
+.t-goods-sale .gs-items tbody tr:nth-child(even) td { background: #f6f8fd; }
+.t-goods-sale .gs-items td.it-name { text-align: right; font-weight: 700; }
+.t-goods-sale .gs-items td.it-idx { color: #143a7b; font-weight: 800; }
+.t-goods-sale .gs-items td.num { direction: ltr; }
+.t-goods-sale .gs-items td.it-rt { font-weight: 800; color: #10125e; }
+.t-goods-sale .gs-total-row td {
+  background: #eef2fa;
+  color: #143a7b;
+  font-weight: 900;
+  font-size: 12.5pt;
+  border-top: 0.5mm solid #143a7b;
+  padding: 0.9mm 2mm;
+}
+.t-goods-sale .gs-total-row td:first-child { text-align: center; letter-spacing: .5px; }
+
+/* المجموع الكلي كتابةً */
+.t-goods-sale .gs-words {
+  font-size: 12.5pt;
+  font-weight: 800;
+  color: #143a7b;
+  margin: 0.8mm 0.5mm 0;
+}
+
+/* صناديق الواصل والباقي والقسط الشهري */
+.t-goods-sale .gs-pay { display: flex; gap: 2.5mm; margin-top: 0.9mm; }
+.t-goods-sale .gp-box {
+  flex: 1;
+  border: 0.3mm solid #b8860b;
+  background: #fffdf4;
+  border-radius: 1.8mm;
+  padding: 0.9mm 2mm;
+  text-align: center;
+  font-size: 11.5pt;
+  font-weight: 800;
+}
+.t-goods-sale .gp-box > span { display: block; color: #8a5a00; font-size: 10.5pt; }
+.t-goods-sale .gp-box > b {
+  display: block;
+  color: #10125e;
+  font-size: 12.5pt;
+  direction: ltr;
+  min-height: 4.5mm;
+}
+
+/* سطر «من السيد فلان صاحب المعرض» — اسم المالك بارز داخل الإقرار */
+.t-goods-sale .gs-owner-line { margin-top: 1mm; }
+.t-goods-sale .gs-owner-n { color: #143a7b; font-size: 1.05em; }
+
+/* نص التعهد */
+.t-goods-sale .gs-cl {
+  font-size: 12pt;
+  font-weight: 800;
+  line-height: 1.55;
+  text-align: justify;
+  margin-top: 0.9mm;
+  padding: 0 0.5mm;
+}
+/* pre-wrap: تحفظ فراغات التاريخ (يوم   /   /   ) في الملاحظات فتُكتب باليد بسهولة */
+.t-goods-sale .gs-notes { font-size: 11.5pt; font-weight: 800; margin-top: 0.8mm; line-height: 1.5; white-space: pre-wrap; }
+
+/* ===== التواقيع والبصمة وحررت من قبل ===== */
+.t-goods-sale .gs-sigs { padding: 1mm 10mm 1mm; position: relative; z-index: 1; }
+.t-goods-sale .sig-name { font-size: 13pt; }
+.t-goods-sale .sig-label { font-size: 13pt; }
+/* الصورة الشخصية للمشتري: أكبر من بقية العقود — وحجمها قابل للتحكم من الإعدادات */
+.t-goods-sale .party-photo { width: 26mm; height: 26mm; }
+/* مربع البصمة بنفس أبعاد الصورة الشخصية تماماً (26×26مم) — بطرف الورقة
+   وكلمة «البصمة» جانبه، تماماً مثل صورة المشتري واسمه في الجهة المقابلة */
+.t-goods-sale .gs-thumb {
+  width: 26mm;
+  height: 26mm;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 0.35mm dashed #143a7b;
+  border-radius: 2mm;
+  background: #f7f9fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a97b8;
+  font-size: 9.5pt;
+  font-weight: 700;
+}
+.t-goods-sale .gs-editor {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 3mm;
+  margin-top: 1.2mm;
+  font-size: 13pt;
+  font-weight: 800;
+}
+.t-goods-sale .gs-editor .gs-ed-box {
+  display: inline-block;
+  min-width: 34mm;
+  text-align: center;
+  border: 0.35mm solid #143a7b;
+  border-radius: 1.5mm;
+  background: #eef2fa;
+  padding: 0.4mm 8mm;
+  color: #143a7b;
+}
+
+/* ===== الوضع المضغوط التلقائي لعقد بيع المواد =====
+   يُفعَّل تلقائياً من التصميم عند كثرة المواد (5+) أو تفعيل الشهود —
+   تتقارب الأسطر فلا يُقص نص التعهد أو الملاحظات من أسفل الورقة أبداً */
+.t-goods-sale.gs-compact .gs-info td { padding: 0.35mm 2mm; line-height: 1.18; }
+.t-goods-sale.gs-compact .gs-items th { padding: 0.65mm 1mm; }
+.t-goods-sale.gs-compact .gs-items td { padding: 0.45mm 2mm; line-height: 1.18; }
+.t-goods-sale.gs-compact .gs-total-row td { padding: 0.7mm 2mm; }
+.t-goods-sale.gs-compact .gs-decl { margin: 0.7mm 0 0.4mm; }
+.t-goods-sale.gs-compact .gs-rule { margin: 1mm 0 0.5mm; }
+.t-goods-sale.gs-compact .gs-title { margin: 0.2mm 0 0.7mm; }
+.t-goods-sale.gs-compact .gs-cl { line-height: 1.45; margin-top: 1mm; }
+.t-goods-sale.gs-compact .gs-pay { margin-top: 0.8mm; }
+.t-goods-sale.gs-compact .gp-box > b { min-height: 4.2mm; }
+.t-goods-sale.gs-compact .gs-words { margin-top: 0.6mm; }
+.t-goods-sale.gs-compact .sig-row.wit-row { margin-bottom: 2mm; }
+.t-goods-sale.gs-compact .gs-editor { margin-top: 1.2mm; }
+.t-goods-sale.gs-compact .gs-sigs { padding-top: 1mm; }
+
+/* الوضع الأكثر ضغطاً: مواد كثيرة جداً (8+) أو (5+ مع الشهود) — خطوط أصغر قليلاً */
+.t-goods-sale.gs-tight .gs-office { font-size: 26pt; }
+.t-goods-sale.gs-tight .gs-info td { font-size: 11pt; padding: 0.3mm 2mm; }
+.t-goods-sale.gs-tight .gs-items th { font-size: 11.5pt; padding: 0.5mm 1mm; }
+.t-goods-sale.gs-tight .gs-items td { font-size: 11.5pt; padding: 0.35mm 2mm; }
+.t-goods-sale.gs-tight .gs-total-row td { font-size: 11.5pt; }
+.t-goods-sale.gs-tight .gs-words { font-size: 11.5pt; }
+.t-goods-sale.gs-tight .gs-decl-t { font-size: 14pt; }
+.t-goods-sale.gs-tight .gs-decl-l { font-size: 11.5pt; }
+.t-goods-sale.gs-tight .gp-box { font-size: 10.5pt; }
+.t-goods-sale.gs-tight .gp-box > span { font-size: 9.5pt; }
+.t-goods-sale.gs-tight .gp-box > b { font-size: 11.5pt; }
+.t-goods-sale.gs-tight .gs-cl { font-size: 11pt; line-height: 1.38; }
+.t-goods-sale.gs-tight .gs-notes { font-size: 10.5pt; }
+.t-goods-sale.gs-tight .party-photo { width: 18mm; height: 18mm; }
+.t-goods-sale.gs-tight .gs-thumb { height: 18mm; width: 18mm; }
+.t-goods-sale.gs-tight .sig-name, .t-goods-sale.gs-tight .sig-label { font-size: 11.5pt; }
+.t-goods-sale.gs-tight .gs-editor { font-size: 11.5pt; }
+
+/* الوضع الأقصى: 11+ مادة (أو 9+ مع الشهود) — أصغر كثافة ممكنة مع بقاء الوضوح */
+.t-goods-sale.gs-dense .gs-office { font-size: 22pt; }
+.t-goods-sale.gs-dense .gs-sub1 { font-size: 11pt; }
+.t-goods-sale.gs-dense .gs-adr, .t-goods-sale.gs-dense .gs-sub2 { font-size: 10pt; }
+.t-goods-sale.gs-dense .gs-phones { font-size: 11pt; }
+.t-goods-sale.gs-dense .gs-meta-row { font-size: 9.5pt; padding: 0.6mm 2mm; }
+.t-goods-sale.gs-dense .gs-title span { font-size: 14pt; padding: 0.5mm 12mm 0.8mm; }
+.t-goods-sale.gs-dense .gs-info td { font-size: 10.2pt; padding: 0.2mm 1.8mm; line-height: 1.05; }
+.t-goods-sale.gs-dense .gs-items th { font-size: 10.5pt; padding: 0.3mm 1mm; }
+.t-goods-sale.gs-dense .gs-items td { font-size: 10.5pt; padding: 0.18mm 1.8mm; line-height: 1.05; }
+.t-goods-sale.gs-dense .gs-total-row td { font-size: 10.5pt; padding: 0.5mm 1.8mm; }
+.t-goods-sale.gs-dense .gs-words { font-size: 10.5pt; margin-top: 0.2mm; }
+.t-goods-sale.gs-dense .gs-owner-line { margin-top: 0.4mm; }
+.t-goods-sale.gs-dense .gs-pay { margin-top: 0.5mm; }
+.t-goods-sale.gs-dense .gs-notes { font-size: 9pt; line-height: 1.3; }
+.t-goods-sale.gs-dense .gs-decl { margin: 0.4mm 0 0.2mm; }
+.t-goods-sale.gs-dense .gs-decl-t { font-size: 12.5pt; }
+.t-goods-sale.gs-dense .gs-decl-l { font-size: 10.5pt; }
+.t-goods-sale.gs-dense .gp-box > span { font-size: 8.8pt; }
+.t-goods-sale.gs-dense .gp-box > b { font-size: 10.5pt; min-height: 3.2mm; }
+.t-goods-sale.gs-dense .gs-cl { font-size: 10pt; line-height: 1.18; margin-top: 0.5mm; }
+.t-goods-sale.gs-dense .gs-notes { font-size: 9.5pt; line-height: 1.35; }
+.t-goods-sale.gs-dense .party-photo { width: 14mm; height: 14mm; }
+.t-goods-sale.gs-dense .gs-thumb { height: 14mm; width: 14mm; }
+.t-goods-sale.gs-dense .sig-name { min-height: 6mm; }
+.t-goods-sale.gs-dense .sig-label { font-size: 10.5pt; }
+.t-goods-sale.gs-dense .gs-editor { margin-top: 0.8mm; font-size: 10.5pt; }
+
+/* =========================================================
+   صفحة المستمسكات — الورقة الثانية لعقد بيع المواد (gs-docs)
+   وجه وظهر لكل مستمسك، الصور تُقص على قياس البطاقة تلقائياً
+   ========================================================= */
+.t-goods-sale.gs-docs { padding: 6.5mm 9.5mm; }
+.gs-docs .gd-head {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 3mm;
+  position: relative;
+  z-index: 1;
+}
+/* ترويسة مبسطة بسطر واحد: «مستمسكات ✦ اسم المشتري» — أقل استهلاك للمساحة */
+.gs-docs .gd-head2 { text-align: center; position: relative; z-index: 1; padding-top: 0.5mm; }
+.gs-docs .gd-title { font-size: 18pt; font-weight: 900; color: #143a7b; letter-spacing: 0.5px; line-height: 1.15; }
+.gs-docs .gd-title .val { font-size: 15pt; }
+.gs-docs .gd-sep { color: #b8860b; font-size: 11pt; margin: 0 3mm; vertical-align: middle; }
+.gs-docs .gd-side { width: 40mm; flex: 0 0 40mm; display: flex; justify-content: center; }
+.gs-docs .gd-logo { width: 18mm; height: 18mm; }
+.gs-docs .gd-mid { flex: 1; text-align: center; }
+.gs-docs .gd-office { font-size: 14pt; font-weight: 900; color: #143a7b; line-height: 1.15; }
+.gs-docs .gd-band {
+  display: inline-block;
+  background: linear-gradient(180deg, #1c4693, #10306a);
+  color: #fff;
+  font-size: 10.5pt;
+  font-weight: 900;
+  padding: 0.3mm 9mm 0.5mm;
+  border-radius: 99mm;
+  border: 0.3mm solid #b8860b;
+  margin-top: 0.8mm;
+}
+.gs-docs .gd-buyer { font-size: 10.5pt; font-weight: 800; margin-top: 0.4mm; }
+.gs-docs .gs-rule { margin: 0.6mm 0 0.3mm; }
+/* الشبكة: الصفوف تتوزع على ارتفاع الورقة بالتساوي مهما كان عددها */
+.gs-docs .gd-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 1.5mm;
+  padding-top: 0;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+.gs-docs .gd-row { text-align: center; }
+.gs-docs .gd-doc-l span {
+  display: inline-block;
+  background: #eef2fa;
+  color: #143a7b;
+  border: 0.25mm solid #b8860b;
+  border-radius: 99mm;
+  font-size: 10pt;
+  font-weight: 900;
+  padding: 0.1mm 7mm 0.3mm;
+  margin-bottom: 0.6mm;
+}
+.gs-docs .gd-pair { display: flex; justify-content: center; gap: 5mm; }
+.gs-docs .gd-fig { margin: 0; position: relative; }
+/* قياس البطاقة الوطنية العراقية الحقيقي 1:1 — معيار ISO ID-1 (85.6 × 54 مم) */
+.gs-docs .gd-img {
+  width: 85.6mm;
+  height: 54mm;
+  object-fit: cover;
+  display: block;
+  border: 0.35mm solid #143a7b;
+  border-radius: 3.18mm;   /* نصف قطر زوايا البطاقة الحقيقي */
+  background: #f7f9fd;
+  box-shadow: 1mm 1mm 0 rgba(20, 58, 123, .08);
+}
+.gs-docs span.gd-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  border-color: #9aa5bd;
+  box-shadow: none;
+}
+.gs-docs .gd-empty i {
+  font-style: normal;
+  color: #8a97b8;
+  font-size: 9pt;
+  font-family: Tahoma, sans-serif;
+  font-weight: 400;
+}
+/* وسم الوجه/الظهر: شارة صغيرة على زاوية البطاقة — لا تستهلك أي ارتفاع */
+.gs-docs figcaption {
+  position: absolute;
+  bottom: 1.5mm;
+  left: 1.5mm;
+  background: rgba(20, 58, 123, .92);
+  color: #fff;
+  font-size: 8.5pt;
+  font-weight: 800;
+  padding: 0 3mm 0.2mm;
+  border-radius: 99mm;
+  margin: 0;
+}
+
+/* ============ الطباعة ============ */
+@media print {
+  /* قطع الصفحة بين الأوراق المتعددة فقط — الورقة الأخيرة بلا قطع فلا تظهر أوراق فارغة
+     last-of-type: حتى مع وجود وسم <style> بعد الأوراق تبقى الأخيرة بلا قطع */
+  .sheet { page-break-after: always; page-break-inside: avoid; }
+  .sheet:last-child, .sheet:last-of-type { page-break-after: auto; }
+  .sheet + .sheet { margin-top: 0 !important; }
+  .gs-docs .gd-empty { border: none !important; background: transparent !important; }
+  .gs-docs .gd-empty i { visibility: hidden; }
+  .sheet .ph-empty { border: none !important; background: transparent !important; }
+  .sheet .ph-empty i { visibility: hidden; }
+  .sheet .pp-empty { border: none !important; background: transparent !important; }
+  .sheet .pp-empty i { visibility: hidden; }
+}
