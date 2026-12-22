@@ -1,0 +1,8 @@
+{
+  "appId": "com.car2026.oqood",
+  "appName": "برنامج العقود المرورية",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
