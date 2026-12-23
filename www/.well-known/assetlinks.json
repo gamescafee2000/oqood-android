@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.gamescafee2000.twa",
+        "sha256_cert_fingerprints": ["9C:BD:C5:13:E8:E7:2A:FC:07:E1:0A:2A:A5:7C:EE:63:18:A2:07:BF:CB:10:01:E9:D2:AB:4B:BE:E6:D6:FD:A4"]
+      }
+    }]
